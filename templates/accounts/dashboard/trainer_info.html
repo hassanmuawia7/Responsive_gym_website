@@ -197,28 +197,11 @@
                                                         </div>
                                                     {% endfor %}
                                                 {% else %}
-                                                    <div class="session-card p-3 mb-3">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <div>
-                                                                <strong>Upper Body Workout</strong>
-                                                                <br><small class="text-muted">Tomorrow, 6:00 PM</small>
-                                                            </div>
-                                                            <span class="badge bg-primary">Scheduled</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="session-card p-3 mb-3">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <div>
-                                                                <strong>Cardio & Core</strong>
-                                                                <br><small class="text-muted">Friday, 7:00 AM</small>
-                                                            </div>
-                                                            <span class="badge bg-info">Planned</span>
-                                                        </div>
-                                                    </div>
+                                                    <p class="text-muted mb-3">No upcoming sessions scheduled yet.</p>
                                                 {% endif %}
                                                 
                                                 <a href="{% url 'schedule_session' %}" class="btn btn-outline-primary btn-sm">
-                                                    <i class="fas fa-calendar-plus me-1"></i>Schedule New Session
+                                                    <i class="fas fa-calendar-plus me-1"></i>Request Session
                                                 </a>
                                             </div>
                                             <div class="col-md-6">
@@ -227,19 +210,19 @@
                                                     <div class="mb-2">
                                                         <div class="d-flex justify-content-between">
                                                             <span>Total Sessions:</span>
-                                                            <strong>{{ total_sessions|default:24 }}</strong>
+                                                            <strong>{{ total_sessions|default:0 }}</strong>
                                                         </div>
                                                     </div>
                                                     <div class="mb-2">
                                                         <div class="d-flex justify-content-between">
                                                             <span>This Month:</span>
-                                                            <strong>{{ monthly_sessions|default:8 }}</strong>
+                                                            <strong>{{ monthly_sessions|default:0 }}</strong>
                                                         </div>
                                                     </div>
                                                     <div class="mb-2">
                                                         <div class="d-flex justify-content-between">
                                                             <span>Attendance Rate:</span>
-                                                            <strong class="text-success">{{ attendance_rate|default:95 }}%</strong>
+                                                            <strong class="text-success">{{ attendance_rate|default:0 }}%</strong>
                                                         </div>
                                                     </div>
                                                     <div class="mb-2">
@@ -334,7 +317,7 @@
                                                 <i class="fas fa-comments me-2"></i>Send Message
                                             </a>
                                             <a href="{% url 'schedule_session' %}" class="btn btn-outline-success">
-                                                <i class="fas fa-calendar-plus me-2"></i>Schedule Session
+                                                <i class="fas fa-calendar-plus me-2"></i>Request Session
                                             </a>
                                             <a href="{% url 'request_workout_plan' %}" class="btn btn-outline-info">
                                                 <i class="fas fa-list-alt me-2"></i>Request Workout Plan

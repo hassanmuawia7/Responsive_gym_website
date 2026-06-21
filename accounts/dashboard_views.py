@@ -32,6 +32,7 @@ from .access_control import (
     customer_can_access_resource,
     customer_can_rate_trainer,
     customer_has_premium_access,
+    get_active_trainer_assignment,
     get_customer_accessible_resources,
     share_resource_with_customers,
 )
@@ -1117,6 +1118,12 @@ def customer_messages(request):
         return redirect_response
 
     if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'mark_all_read':
+            customer.trainer_messages.filter(is_read=False).update(is_read=True)
+            messages.success(request, 'All messages marked as read.')
+            return redirect('customer_messages')
+
         subject = request.POST.get('subject', '').strip()
         body = request.POST.get('message', '').strip()
         if subject and body:
@@ -1205,45 +1212,211 @@ def delete_account(request):
     })
 
 # Utility and Helper Views
+
+def _send_customer_trainer_request(customer, *, subject, body, customer_notification_title, customer_notification_message):
+    """Send a request from customer to assigned trainer via message + notification."""
+    assignment = get_active_trainer_assignment(customer)
+    if not assignment:
+        return False, 'You need an assigned trainer to complete this request.'
+
+    TrainerMessage.objects.create(
+        customer=customer,
+        trainer=assignment.trainer,
+        subject=subject,
+        message=body,
+    )
+    Notification.objects.create(
+        customer=customer,
+        title=customer_notification_title,
+        message=customer_notification_message,
+        notification_type='message',
+    )
+    return True, None
+
+
 @login_required
 def schedule_session(request):
-    """Schedule training session - placeholder"""
+    """Customer requests a training session from their assigned trainer."""
     customer, redirect_response = get_customer_or_redirect(request.user)
     if redirect_response:
         return redirect_response
-    
-    messages.info(request, "Session scheduling feature coming soon!")
-    return redirect('trainer_info')
+
+    assignment = get_active_trainer_assignment(customer)
+    if not assignment:
+        messages.warning(request, 'You need an assigned trainer to request a session.')
+        return redirect('trainer_info')
+
+    if request.method == 'POST':
+        preferred_date = request.POST.get('preferred_date', '').strip()
+        preferred_time = request.POST.get('preferred_time', '').strip()
+        notes = request.POST.get('notes', '').strip()
+        body = (
+            f'Session request from customer.\n\n'
+            f'Preferred date: {preferred_date or "Flexible"}\n'
+            f'Preferred time: {preferred_time or "Flexible"}\n'
+            f'Notes: {notes or "None"}'
+        )
+        ok, error = _send_customer_trainer_request(
+            customer,
+            subject='Session scheduling request',
+            body=body,
+            customer_notification_title='Session request sent',
+            customer_notification_message='Your trainer has been notified of your session request.',
+        )
+        if ok:
+            messages.success(request, 'Session request sent to your trainer.')
+        else:
+            messages.error(request, error)
+        return redirect('trainer_info')
+
+    return render(request, 'accounts/dashboard/customer_trainer_request.html', {
+        'customer': customer,
+        'page_title': 'Request Training Session',
+        'page_description': 'Send a session request to your trainer. They will confirm scheduling.',
+        'form_action': 'schedule_session',
+        'show_datetime_fields': True,
+        'submit_label': 'Send Session Request',
+    })
+
 
 @login_required
 def request_workout_plan(request):
-    """Request workout plan - placeholder"""
+    """Customer requests a personalized workout plan from their trainer."""
     customer, redirect_response = get_customer_or_redirect(request.user)
     if redirect_response:
         return redirect_response
-    
-    messages.info(request, "Workout plan request feature coming soon!")
-    return redirect('trainer_info')
+
+    if request.method == 'POST':
+        goals = request.POST.get('goals', '').strip()
+        notes = request.POST.get('notes', '').strip()
+        body = (
+            f'Workout plan request.\n\n'
+            f'Goals: {goals or "Not specified"}\n'
+            f'Additional notes: {notes or "None"}'
+        )
+        ok, error = _send_customer_trainer_request(
+            customer,
+            subject='Workout plan request',
+            body=body,
+            customer_notification_title='Workout plan request sent',
+            customer_notification_message='Your trainer has been notified of your workout plan request.',
+        )
+        if ok:
+            messages.success(request, 'Workout plan request sent to your trainer.')
+        else:
+            messages.error(request, error)
+        return redirect('trainer_info')
+
+    return render(request, 'accounts/dashboard/customer_trainer_request.html', {
+        'customer': customer,
+        'page_title': 'Request Workout Plan',
+        'page_description': 'Tell your trainer what you want to achieve so they can prepare a plan.',
+        'form_action': 'request_workout_plan',
+        'show_goals_field': True,
+        'submit_label': 'Send Request',
+    })
+
 
 @login_required
 def request_trainer_change(request):
-    """Request trainer change - placeholder"""
+    """Customer requests a trainer change (admin review)."""
     customer, redirect_response = get_customer_or_redirect(request.user)
     if redirect_response:
         return redirect_response
-    
-    messages.info(request, "Trainer change request feature coming soon!")
-    return redirect('trainer_info')
+
+    if request.method == 'POST':
+        reason = request.POST.get('reason', '').strip()
+        if not reason:
+            messages.error(request, 'Please provide a reason for your request.')
+            return redirect('request_trainer_change')
+
+        assignment = get_active_trainer_assignment(customer)
+        if assignment:
+            TrainerMessage.objects.create(
+                customer=customer,
+                trainer=assignment.trainer,
+                subject='Trainer change request',
+                message=f'Customer requested a trainer change.\n\nReason: {reason}',
+            )
+
+        Notification.objects.create(
+            customer=customer,
+            title='Trainer change request submitted',
+            message='Your request has been recorded. An administrator will review it.',
+            notification_type='trainer',
+        )
+        messages.success(request, 'Trainer change request submitted for review.')
+        return redirect('trainer_info')
+
+    return render(request, 'accounts/dashboard/customer_trainer_request.html', {
+        'customer': customer,
+        'page_title': 'Request Trainer Change',
+        'page_description': 'Submit a request to change your assigned trainer.',
+        'form_action': 'request_trainer_change',
+        'show_reason_field': True,
+        'submit_label': 'Submit Request',
+    })
+
 
 @login_required
 def download_invoice(request, subscription_id):
-    """Download invoice - placeholder"""
+    """Download a simple text invoice for a customer subscription."""
     customer, redirect_response = get_customer_or_redirect(request.user)
     if redirect_response:
         return redirect_response
-    
-    messages.info(request, "Invoice download feature coming soon!")
-    return redirect('subscription_details')
+
+    subscription = get_object_or_404(
+        CustomerSubscription,
+        id=subscription_id,
+        customer=customer,
+    )
+    payment = Payment.objects.filter(
+        customer=customer,
+        subscription=subscription,
+        status='completed',
+    ).order_by('-payment_date').first()
+
+    invoice_lines = [
+        'FitnessHub — Subscription Invoice',
+        '=' * 40,
+        f'Customer: {customer.profile.user.get_full_name() or customer.profile.user.username}',
+        f'Email: {customer.profile.user.email}',
+        f'Plan: {subscription.plan.name}',
+        f'Period: {subscription.start_date.date()} to {subscription.end_date.date()}',
+        f'Status: {"Active" if subscription.is_active else "Inactive"}',
+        f'Amount: PKR {subscription.plan.price}',
+    ]
+    if payment:
+        invoice_lines.extend([
+            f'Transaction ID: {payment.transaction_id}',
+            f'Payment date: {payment.payment_date.strftime("%Y-%m-%d %H:%M")}',
+            f'Payment method: {payment.get_payment_method_display()}',
+        ])
+    invoice_lines.append('=' * 40)
+
+    content = '\n'.join(invoice_lines)
+    response = HttpResponse(content, content_type='text/plain; charset=utf-8')
+    response['Content-Disposition'] = (
+        f'attachment; filename="fitnesshub-invoice-{subscription.id}.txt"'
+    )
+    return response
+
+
+@login_required
+def customer_message_detail(request, message_id):
+    """Return a single trainer message for the logged-in customer."""
+    customer, redirect_response = get_customer_or_redirect(request.user)
+    if redirect_response:
+        return JsonResponse({'error': 'Unauthorized'}, status=403)
+
+    message = get_object_or_404(TrainerMessage, id=message_id, customer=customer)
+    return JsonResponse({
+        'id': message.id,
+        'subject': message.subject,
+        'message': message.message or message.content,
+        'trainer': message.trainer.get_full_name,
+        'date': message.created_at.strftime('%B %d, %Y at %I:%M %p'),
+    })
 
 # API Endpoints for AJAX calls
 @login_required

@@ -58,3 +58,4 @@ node_modules/
 
 # Cursor / local tooling
 .cursor/
+.history/

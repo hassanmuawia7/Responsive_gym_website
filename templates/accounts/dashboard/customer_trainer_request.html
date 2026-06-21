@@ -1,0 +1,61 @@
+{% extends "accounts/dashboard/customer_base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">{{ page_title }}</h2>
+    <p class="text-muted mb-0">{{ page_description }}</p>
+  </div>
+  <a href="{% url 'trainer_info' %}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-1"></i>Back to My Trainer
+  </a>
+</div>
+
+<div class="card dashboard-card">
+  <div class="card-body">
+    <form method="post" action="{% url form_action %}">
+      {% csrf_token %}
+
+      {% if show_datetime_fields %}
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="preferred_date" class="form-label">Preferred Date</label>
+          <input type="date" class="form-control" id="preferred_date" name="preferred_date">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="preferred_time" class="form-label">Preferred Time</label>
+          <input type="time" class="form-control" id="preferred_time" name="preferred_time">
+        </div>
+      </div>
+      {% endif %}
+
+      {% if show_goals_field %}
+      <div class="mb-3">
+        <label for="goals" class="form-label">Fitness Goals</label>
+        <textarea class="form-control" id="goals" name="goals" rows="3" required placeholder="Describe what you want from your workout plan"></textarea>
+      </div>
+      {% endif %}
+
+      {% if show_reason_field %}
+      <div class="mb-3">
+        <label for="reason" class="form-label">Reason for Change</label>
+        <textarea class="form-control" id="reason" name="reason" rows="4" required placeholder="Explain why you are requesting a trainer change"></textarea>
+      </div>
+      {% endif %}
+
+      {% if show_datetime_fields or show_goals_field %}
+      <div class="mb-3">
+        <label for="notes" class="form-label">Additional Notes</label>
+        <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+      </div>
+      {% endif %}
+
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'trainer_info' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

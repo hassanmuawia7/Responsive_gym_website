@@ -63,6 +63,7 @@ urlpatterns = [
     path('customer/notifications/', dashboard_views.notifications_list, name='notifications_list'),
     # FIXED: Separate customer messages URL
     path('customer/messages/', dashboard_views.customer_messages, name='customer_messages'),
+    path('customer/messages/<int:message_id>/', dashboard_views.customer_message_detail, name='customer_message_detail'),
     path('api/customer/notifications-count/', dashboard_views.api_notifications_count, name='api_notifications_count'),
     path('api/customer/subscription-status/', dashboard_views.api_subscription_status, name='api_subscription_status'),
 
