@@ -1,0 +1,169 @@
+{% extends "accounts/dashboard/trainer_base.html" %}
+{% block title %}Messages{% endblock %}
+
+{% block extra_css %}
+<style>
+.message-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .message-card:hover {
+            transform: translateY(-2px);
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="mb-0">Messages</h2>
+                            <p class="text-muted">Send messages to your clients</p>
+                        </div>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#composeModal">
+                            <i class="fas fa-plus me-1"></i>Compose Message
+                        </button>
+                    </div>
+
+                    <!-- Messages List -->
+                    <div class="card message-card">
+                        <div class="card-header bg-transparent border-0">
+                            <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Sent Messages</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if page_obj %}
+                                {% for message in page_obj %}
+                                    <div class="d-flex align-items-start mb-3 p-3 bg-light rounded">
+                                        <img src="https://via.placeholder.com/50x50" class="rounded-circle me-3" alt="Client" style="width: 50px; height: 50px;">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1">To: {{ message.customer.profile.user.get_full_name }}</h6>
+                                                    <p class="mb-1"><strong>{{ message.subject }}</strong></p>
+                                                    <p class="text-muted mb-1">{{ message.message|truncatewords:20 }}</p>
+                                                    <small class="text-muted">Sent {{ message.created_at|timesince }} ago</small>
+                                                </div>
+                                                <div class="text-end">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="viewMessage('{{ message.customer.profile.user.get_full_name }}', '{{ message.subject }}', '{{ message.message }}', '{{ message.created_at }}')">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+
+                                <!-- Pagination -->
+                                {% if page_obj.has_other_pages %}
+                                    <nav aria-label="Messages pagination" class="mt-4">
+                                        <ul class="pagination justify-content-center">
+                                            {% if page_obj.has_previous %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                                </li>
+                                            {% endif %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_obj.number }}</span>
+                                            </li>
+                                            {% if page_obj.has_next %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </nav>
+                                {% endif %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-envelope text-muted mb-3" style="font-size: 4rem;"></i>
+                                    <h4 class="text-muted">No Messages Sent</h4>
+                                    <p class="text-muted">Start communicating with your clients!</p>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#composeModal">
+                                        <i class="fas fa-plus me-2"></i>Send First Message
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compose Message Modal -->
+    <div class="modal fade" id="composeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Compose Message</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">To (Client):</label>
+                            <select class="form-select" name="customer_id" required>
+                                <option value="">Select a client...</option>
+                                {% for customer in assigned_customers %}
+                                    <option value="{{ customer.id }}">{{ customer.profile.user.get_full_name }} - {{ customer.profile.user.email }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Subject:</label>
+                            <input type="text" class="form-control" name="subject" placeholder="Enter subject..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message:</label>
+                            <textarea class="form-control" name="message" rows="8" placeholder="Type your message here..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i>Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Message Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">View Message</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <strong>To:</strong> <span id="modalTo"></span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Subject:</strong> <span id="modalSubject"></span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Message:</strong>
+                        <div id="modalMessage" class="mt-2 p-3 bg-light rounded"></div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">Sent: <span id="modalDate"></span></small>
+                    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+        function viewMessage(to, subject, message, date) {
+            document.getElementById('modalTo').textContent = to;
+            document.getElementById('modalSubject').textContent = subject;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalDate').textContent = date;
+            new bootstrap.Modal(document.getElementById('viewModal')).show();
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Bulk Assign Trainers</h1>
+<form method="post">
+  {% csrf_token %}
+  <p>Select customers without active trainer assignments:</p>
+  <ul>
+    {% for customer in customers %}
+      <li>
+        <label>
+          <input type="checkbox" name="customer_ids" value="{{ customer.id }}">
+          {{ customer.profile.user.get_full_name }} ({{ customer.profile.user.email }})
+        </label>
+      </li>
+    {% empty %}
+      <li>No unassigned customers found.</li>
+    {% endfor %}
+  </ul>
+  <p>
+    <label>Assignment method:</label>
+    <select name="assignment_method">
+      <option value="auto">Auto balance workload</option>
+      <option value="specific">Specific trainer</option>
+    </select>
+  </p>
+  <p>
+    <label>Trainer:</label>
+    <select name="specific_trainer">
+      {% for trainer in trainers %}
+        <option value="{{ trainer.id }}">{{ trainer.profile.user.get_full_name }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <textarea name="notes" rows="3" placeholder="Optional notes"></textarea>
+  <p><button type="submit" class="button">Assign</button></p>
+</form>
+{% endblock %}

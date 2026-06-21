@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Test Email (Staff Only)</h1>
+<form method="post">
+  {% csrf_token %}
+  <input type="email" name="email" placeholder="Recipient email" required>
+  <button type="submit">Send Test OTP Email</button>
+</form>
+{% endblock %}

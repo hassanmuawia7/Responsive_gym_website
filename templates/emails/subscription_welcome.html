@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to FitnessHub</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; }
+        .body { padding: 30px; }
+        .features-box { background: #e8f5e8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #28a745; }
+        .subscription-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #667eea; }
+        .footer { background: #667eea; color: white; padding: 20px; text-align: center; font-size: 12px; }
+        .btn { display: inline-block; padding: 12px 24px; color: white; text-decoration: none; border-radius: 5px; margin: 5px; }
+        .btn-primary { background: #667eea; }
+        .btn-success { background: #28a745; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 5px 0; }
+        .check { color: #28a745; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Welcome to FitnessHub!</h1>
+            <h2>Your {{ plan_name }} Subscription is Active</h2>
+        </div>
+        
+        <div class="body">
+            <h2>Hello {{ customer_name }}!</h2>
+            
+            <p>Congratulations! Your <strong>{{ plan_name }}</strong> subscription is now active and ready to use.</p>
+            
+            <div class="features-box">
+                <h3 style="color: #28a745; margin: 0;">🎯 Your Plan Features</h3>
+                <ul>
+                    {% for feature in features %}
+                    <li><span class="check">✅</span> {{ feature }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="subscription-box">
+                <h3 style="color: #667eea; margin: 0;">📅 Subscription Details</h3>
+                <p><strong>Plan:</strong> {{ plan_name }}</p>
+                <p><strong>Active Until:</strong> {{ end_date }}</p>
+                <p><strong>Days Remaining:</strong> {{ days_remaining }} days</p>
+                <p><strong>Auto-Renewal:</strong> {{ auto_renew_status }}</p>
+            </div>
+            
+            {% if has_trainer_support %}
+            <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #28a745;">
+                <p style="margin: 0; color: #155724;"><strong>🏃‍♂️ Personal Trainer Assigned!</strong></p>
+                <p style="margin: 5px 0; color: #155724;">Since you have a personal training plan, we're assigning you a certified trainer. They will contact you soon to schedule your first session!</p>
+            </div>
+            {% endif %}
+            
+            <div style="margin: 20px 0; padding: 15px; background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 4px;">
+                <p style="margin: 0; color: #1976d2;"><strong>🚀 Getting Started:</strong></p>
+                <ul style="color: #1976d2;">
+                    <li>• Log into your dashboard to explore your new features</li>
+                    <li>• Set up your fitness goals and track your progress</li>
+                    <li>• Download resources and start your workout routines</li>
+                    {% if has_trainer_support %}
+                    <li>• Wait for your trainer to contact you for session scheduling</li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <a href="{{ dashboard_url }}" class="btn btn-primary">Go to Dashboard</a>
+                <a href="{{ subscription_url }}" class="btn btn-success">View Subscription</a>
+            </div>
+            
+            <p>We're excited to be part of your fitness journey! If you have any questions, our support team is here to help.</p>
+            
+            <p>Best regards,<br>The FitnessHub Team</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 FitnessHub. All rights reserved.</p>
+            <p>Questions? Contact us at support@fitnesshub.com</p>
+        </div>
+    </div>
+</body>
+</html>

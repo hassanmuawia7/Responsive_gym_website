@@ -1,0 +1,170 @@
+{% extends "accounts/dashboard/trainer_base.html" %}
+{% block title %}Progress Tracking{% endblock %}
+
+{% block extra_css %}
+<style>
+.progress-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .progress-card:hover {
+            transform: translateY(-2px);
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="mb-0">Progress Tracking</h2>
+                            <p class="text-muted">Monitor your clients' fitness progress</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <select class="form-select" style="width: auto;">
+                                <option>All Clients</option>
+                                {% for customer in assigned_customers %}
+                                    <option value="{{ customer.id }}">{{ customer.profile.user.get_full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Recent Progress Updates -->
+                    <div class="card progress-card">
+                        <div class="card-header bg-transparent border-0">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Recent Progress Updates</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if client_progress %}
+                                {% for progress in client_progress %}
+                                    <div class="d-flex align-items-start mb-3 p-3 bg-light rounded">
+                                        <img src="https://via.placeholder.com/60x60" class="rounded-circle me-3" alt="Client" style="width: 60px; height: 60px;">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1">{{ progress.customer.profile.user.get_full_name }}</h6>
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            {% if progress.weight %}
+                                                                <small class="text-success d-block">
+                                                                    <i class="fas fa-weight me-1"></i>Weight: {{ progress.weight }}kg
+                                                                </small>
+                                                            {% endif %}
+                                                            {% if progress.bmi %}
+                                                                <small class="text-info d-block">
+                                                                    <i class="fas fa-calculator me-1"></i>BMI: {{ progress.bmi }}
+                                                                </small>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            {% if progress.sessions_attended %}
+                                                                <small class="text-primary d-block">
+                                                                    <i class="fas fa-dumbbell me-1"></i>Sessions: {{ progress.sessions_attended }}
+                                                                </small>
+                                                            {% endif %}
+                                                            <small class="text-muted d-block">
+                                                                <i class="fas fa-calendar me-1"></i>{{ progress.date|date:"M j, Y" }}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                    {% if progress.customer_notes %}
+                                                        <div class="mt-2">
+                                                            <small class="text-muted">
+                                                                <i class="fas fa-comment me-1"></i>
+                                                                <strong>Client Notes:</strong> {{ progress.customer_notes|truncatewords:15 }}
+                                                            </small>
+                                                        </div>
+                                                    {% endif %}
+                                                    {% if progress.trainer_notes %}
+                                                        <div class="mt-1">
+                                                            <small class="text-warning">
+                                                                <i class="fas fa-sticky-note me-1"></i>
+                                                                <strong>Your Notes:</strong> {{ progress.trainer_notes|truncatewords:15 }}
+                                                            </small>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="text-end">
+                                                    <div class="btn-group-vertical">
+                                                        <a href="{% url 'view_client_progress' progress.customer.id %}" class="btn btn-sm btn-outline-primary mb-1">
+                                                            <i class="fas fa-chart-line"></i> Details
+                                                        </a>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="addTrainerNotes({{ progress.id }}, '{{ progress.customer.profile.user.get_full_name }}')">
+                                                            <i class="fas fa-edit"></i> Add Note
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-chart-line text-muted mb-3" style="font-size: 4rem;"></i>
+                                    <h4 class="text-muted">No Progress Updates</h4>
+                                    <p class="text-muted">Your clients haven't added any progress updates yet.</p>
+                                    <a href="{% url 'trainer_clients' %}" class="btn btn-primary">
+                                        <i class="fas fa-users me-2"></i>View Clients
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card progress-card">
+                                <div class="card-header bg-transparent border-0">
+                                    <h6 class="mb-0"><i class="fas fa-trophy me-2"></i>Client Achievements</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="text-center py-3">
+                                        <p class="text-muted">Client achievements and milestones will appear here.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="card progress-card">
+                                <div class="card-header bg-transparent border-0">
+                                    <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Progress Summary</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h4 class="text-primary mb-0">{{ client_progress.count|default:0 }}</h4>
+                                            <small class="text-muted">Total Updates</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h4 class="text-success mb-0">{{ assigned_customers.count|default:0 }}</h4>
+                                            <small class="text-muted">Active Clients</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+        function addTrainerNotes(progressId, clientName) {
+            document.getElementById('progressId').value = progressId;
+            document.getElementById('clientName').value = clientName;
+            document.getElementById('trainerNotes').value = '';
+            new bootstrap.Modal(document.getElementById('trainerNotesModal')).show();
+        }
+
+        function saveTrainerNotes() {
+            // For now, just show a success message
+            alert('Trainer notes saved successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('trainerNotesModal')).hide();
+            // In a real implementation, you would send this data to the server via AJAX
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "accounts/dashboard/trainer_base.html" %}
+{% block title %}Client Progress{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Progress: {{ customer.profile.user.get_full_name|default:customer.profile.user.username }}</h2>
+    <p class="text-muted mb-0">Workout progress and goal tracking</p>
+  </div>
+  <a href="{% url 'trainer_client_detail' customer.id %}" class="btn btn-outline-secondary">
+    <i class="fas fa-arrow-left me-1"></i>Back to Client
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-7 mb-4">
+    <div class="card dashboard-card">
+      <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Progress Entries</h5>
+      </div>
+      <div class="card-body">
+        {% if progress_entries %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Weight</th>
+                <th>BMI</th>
+                <th>Sessions</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in progress_entries %}
+              <tr>
+                <td>{{ entry.date|date:"M j, Y" }}</td>
+                <td>{{ entry.weight|default:"—" }}</td>
+                <td>{{ entry.bmi|default:"—" }}</td>
+                <td>{{ entry.sessions_attended }}</td>
+                <td>{{ entry.customer_notes|truncatewords:8|default:"—" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No progress entries yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5 mb-4">
+    <div class="card dashboard-card">
+      <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0"><i class="fas fa-bullseye me-2"></i>Goals</h5>
+      </div>
+      <div class="card-body">
+        {% if goals %}
+        {% for goal in goals %}
+        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <h6 class="mb-0">{{ goal.title }}</h6>
+            <span class="badge bg-{% if goal.status == 'completed' %}success{% elif goal.status == 'active' %}primary{% else %}secondary{% endif %}">
+              {{ goal.get_status_display }}
+            </span>
+          </div>
+          {% if goal.target_value %}
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar" style="width: {{ goal.progress_percentage }}%"></div>
+          </div>
+          <small class="text-muted">{{ goal.current_value|default:0 }} / {{ goal.target_value }} {{ goal.unit }}</small>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted mb-0">No goals set.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "accounts/dashboard/trainer_base.html" %}
+{% block title %}Client Detail{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">{{ customer.profile.user.get_full_name|default:customer.profile.user.username }}</h2>
+    <p class="text-muted mb-0">Client profile and activity overview</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'view_client_progress' customer.id %}" class="btn btn-outline-primary">
+      <i class="fas fa-chart-line me-1"></i>View Progress
+    </a>
+    <a href="{% url 'trainer_clients' %}" class="btn btn-outline-secondary">
+      <i class="fas fa-arrow-left me-1"></i>Back to Clients
+    </a>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-4 mb-3">
+    <div class="card dashboard-card text-center">
+      <div class="card-body">
+        <h3 class="text-primary mb-0">{{ total_sessions }}</h3>
+        <small class="text-muted">Total Sessions</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card dashboard-card text-center">
+      <div class="card-body">
+        <h3 class="text-success mb-0">{{ completed_sessions }}</h3>
+        <small class="text-muted">Completed Sessions</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card dashboard-card text-center">
+      <div class="card-body">
+        <h3 class="text-info mb-0">{{ active_goals|length }}</h3>
+        <small class="text-muted">Active Goals</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-4 mb-4">
+    <div class="card dashboard-card">
+      <div class="card-body text-center">
+        {% include "accounts/dashboard/includes/profile_avatar.html" with profile=customer.profile size=100 css_class="rounded-circle mb-3" alt="Client" %}
+        <h5>{{ customer.profile.user.get_full_name|default:customer.profile.user.username }}</h5>
+        <p class="text-muted mb-1">{{ customer.profile.user.email }}</p>
+        {% if customer.profile.phone %}
+        <p class="text-muted mb-0">{{ customer.profile.phone }}</p>
+        {% endif %}
+        <hr>
+        <p class="mb-1"><strong>Assigned:</strong> {{ assignment.assigned_date|date:"M j, Y" }}</p>
+        {% if assignment.notes %}
+        <p class="text-muted small mb-0">{{ assignment.notes }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card dashboard-card mb-4">
+      <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Recent Sessions</h5>
+      </div>
+      <div class="card-body">
+        {% if recent_sessions %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for session in recent_sessions %}
+              <tr>
+                <td>{{ session.session_date|date:"M j, Y" }}</td>
+                <td>{{ session.session_time|time:"g:i A" }}</td>
+                <td>{{ session.get_session_type_display }}</td>
+                <td><span class="badge bg-secondary">{{ session.get_status_display }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No sessions recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card dashboard-card">
+      <div class="card-header bg-transparent border-0">
+        <h5 class="mb-0"><i class="fas fa-bullseye me-2"></i>Active Goals</h5>
+      </div>
+      <div class="card-body">
+        {% if active_goals %}
+        {% for goal in active_goals %}
+        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-1">{{ goal.title }}</h6>
+              <p class="text-muted small mb-0">{{ goal.description|truncatewords:20 }}</p>
+            </div>
+            <span class="badge bg-primary">{{ goal.progress_percentage|floatformat:0 }}%</span>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted mb-0">No active goals.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

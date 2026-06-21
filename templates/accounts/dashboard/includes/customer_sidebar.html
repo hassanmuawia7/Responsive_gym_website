@@ -1,0 +1,56 @@
+<div class="col-md-3 col-lg-2 px-0 sidebar">
+  <div class="p-3">
+    <h5 class="mb-3"><i class="fas fa-dumbbell me-2"></i>FitnessHub</h5>
+    <div class="text-center mb-4">
+      {% include "accounts/dashboard/includes/profile_avatar.html" with profile=user.profile size=80 css_class="rounded-circle mb-2" alt="Profile" %}
+      <h6 class="mb-0">{{ user.get_full_name|default:user.username }}</h6>
+      <small class="text-light">Customer</small>
+    </div>
+  </div>
+
+  <nav class="nav flex-column px-3">
+    <a class="nav-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}" href="{% url 'customer_dashboard' %}">
+      <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'customer_profile' or request.resolver_match.url_name == 'change_password' or request.resolver_match.url_name == 'delete_account' %}active{% endif %}" href="{% url 'customer_profile' %}">
+      <i class="fas fa-user me-2"></i>Profile
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'subscription_details' or request.resolver_match.url_name == 'subscription_plans' %}active{% endif %}" href="{% url 'subscription_details' %}">
+      <i class="fas fa-crown me-2"></i>Subscription
+      {% if current_subscription and current_subscription.days_remaining <= 7 %}
+      <span class="notification-badge">!</span>
+      {% endif %}
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'payment_history' %}active{% endif %}" href="{% url 'payment_history' %}">
+      <i class="fas fa-credit-card me-2"></i>Payments
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'trainer_info' %}active{% endif %}" href="{% url 'trainer_info' %}">
+      <i class="fas fa-user-tie me-2"></i>My Trainer
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'workout_progress' %}active{% endif %}" href="{% url 'workout_progress' %}">
+      <i class="fas fa-chart-line me-2"></i>Progress
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'goals_management' %}active{% endif %}" href="{% url 'goals_management' %}">
+      <i class="fas fa-bullseye me-2"></i>Goals
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'resources_downloads' %}active{% endif %}" href="{% url 'resources_downloads' %}">
+      <i class="fas fa-download me-2"></i>Resources
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'notifications_list' %}active{% endif %}" href="{% url 'notifications_list' %}">
+      <i class="fas fa-bell me-2"></i>Notifications
+      {% if unread_notifications_count > 0 %}
+      <span class="notification-badge">{{ unread_notifications_count }}</span>
+      {% endif %}
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'customer_messages' %}active{% endif %}" href="{% url 'customer_messages' %}">
+      <i class="fas fa-envelope me-2"></i>Messages
+      {% if unread_messages_count > 0 %}
+      <span class="notification-badge">{{ unread_messages_count }}</span>
+      {% endif %}
+    </a>
+    <hr class="text-light" />
+    <a class="nav-link" href="{% url 'logout' %}">
+      <i class="fas fa-sign-out-alt me-2"></i>Logout
+    </a>
+  </nav>
+</div>

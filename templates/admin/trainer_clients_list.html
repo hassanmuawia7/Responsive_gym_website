@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<table class="adminlist">
+  <thead>
+    <tr>
+      <th>Customer</th>
+      <th>Email</th>
+      <th>Subscription</th>
+      <th>Trainer</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for client in filtered_clients %}
+    <tr>
+      <td>{{ client.profile.user.get_full_name|default:client.profile.user.username }}</td>
+      <td>{{ client.profile.user.email }}</td>
+      <td>{% if client.subscription %}{{ client.subscription.plan.name }}{% else %}—{% endif %}</td>
+      <td>{% if client.trainer_assignment.is_active %}{{ client.trainer_assignment.trainer.profile.user.get_full_name }}{% else %}—{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No clients found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,107 @@
+/* Shared signup page styles */
+body {
+  background-color: #111;
+  color: white;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.form-container {
+  max-width: 440px;
+  margin: 70px auto;
+  padding: 30px;
+  background-color: #222;
+  border-radius: 15px;
+  box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+}
+
+h2 {
+  text-align: center;
+  color: limegreen;
+  margin-bottom: 30px;
+}
+
+.btn-signup {
+  width: 100%;
+  padding: 10px;
+  background: limegreen;
+  border: none;
+  border-radius: 5px;
+  color: black;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-signup:hover {
+  background-color: #32cd32;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 10px !important;
+  border: 1px solid #444 !important;
+  border-radius: 5px !important;
+  background-color: #333 !important;
+  color: white !important;
+}
+
+.form-control::placeholder {
+  color: #ccc !important;
+}
+
+.eye-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: white;
+}
+
+.field-error {
+  color: #ff6b6b;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.text-muted {
+  color: #aaa !important;
+  font-size: 0.8rem;
+}
+
+a {
+  color: limegreen;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #32cd32;
+  text-decoration: underline;
+}
+
+.alert {
+  padding: 0.75rem;
+  border-radius: 5px;
+  margin-bottom: 0.5rem;
+}
+
+.alert-error, .alert-danger {
+  background: rgba(255, 0, 0, 0.15);
+  color: #ff6b6b;
+}
+
+.alert-success {
+  background: rgba(0, 255, 0, 0.15);
+  color: limegreen;
+}
+
+@media (max-width: 480px) {
+  .form-container {
+    margin: 20px auto;
+    padding: 20px;
+  }
+}

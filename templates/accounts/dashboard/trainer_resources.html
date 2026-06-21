@@ -1,0 +1,160 @@
+{% extends "accounts/dashboard/trainer_base.html" %}
+{% block title %}Resources{% endblock %}
+
+{% block extra_css %}
+<style>
+.resource-card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+.resource-card:hover {
+  transform: translateY(-2px);
+}
+.resource-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Training Resources</h2>
+    <p class="text-muted">Upload and share materials with your assigned clients only</p>
+  </div>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+    <i class="fas fa-upload me-1"></i>Upload Resource
+  </button>
+</div>
+
+<div class="row">
+  {% if resources %}
+    {% for resource in resources %}
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card resource-card h-100 position-relative">
+          <div class="card-body text-center">
+            <div class="resource-icon text-primary">
+              {% if resource.resource_type == 'video' %}
+                <i class="fas fa-play-circle"></i>
+              {% elif resource.resource_type == 'pdf' %}
+                <i class="fas fa-file-pdf"></i>
+              {% elif resource.resource_type == 'image' %}
+                <i class="fas fa-image"></i>
+              {% else %}
+                <i class="fas fa-file"></i>
+              {% endif %}
+              {% if resource.is_premium %}
+                <span class="badge bg-warning position-absolute top-0 end-0 m-2">Premium</span>
+              {% endif %}
+            </div>
+            <h5 class="card-title">{{ resource.title }}</h5>
+            <p class="card-text text-muted">{{ resource.description|truncatewords:15 }}</p>
+            <span class="badge bg-secondary">{{ resource.get_resource_type_display }}</span>
+          </div>
+          <div class="card-footer bg-transparent text-center">
+            <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#shareModal{{ resource.id }}">
+              <i class="fas fa-share me-1"></i>Share
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="shareModal{{ resource.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="share">
+              <input type="hidden" name="resource_id" value="{{ resource.id }}">
+              <div class="modal-header">
+                <h5 class="modal-title">Share: {{ resource.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <p class="text-muted">Select clients to share with, or leave all unchecked to share with every assigned client.</p>
+                {% for client in assigned_customers %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="customers" value="{{ client.id }}" id="client{{ resource.id }}_{{ client.id }}">
+                    <label class="form-check-label" for="client{{ resource.id }}_{{ client.id }}">
+                      {{ client.profile.user.get_full_name|default:client.profile.user.username }}
+                    </label>
+                  </div>
+                {% empty %}
+                  <p class="text-warning mb-0">No assigned clients yet.</p>
+                {% endfor %}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Share Resource</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-folder-open mb-3" style="font-size: 3rem;"></i>
+        <h4>No resources uploaded yet</h4>
+        <p>Upload your first resource to share it with assigned clients.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="uploadModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+        <div class="modal-header">
+          <h5 class="modal-title">Upload Resource</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type</label>
+            <select name="resource_type" class="form-select">
+              <option value="pdf">PDF</option>
+              <option value="video">Video</option>
+              <option value="image">Image</option>
+              <option value="document">Document</option>
+              <option value="audio">Audio</option>
+              <option value="link">External Link</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">File</label>
+            <input type="file" name="file" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">External URL (optional)</label>
+            <input type="url" name="external_url" class="form-control" placeholder="https://">
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_premium" id="is_premium">
+            <label class="form-check-label" for="is_premium">Premium resource</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Upload & Share</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

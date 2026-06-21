@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 30px; text-align: center; }
+        .body { padding: 30px; }
+        .success-box { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px solid #28a745; }
+        .footer { background: #667eea; color: white; padding: 20px; text-align: center; font-size: 12px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Payment Successful!</h1>
+        </div>
+        
+        <div class="body">
+            <h2>Hello {{ customer_name }}!</h2>
+            
+            <p>Great news! Your payment has been processed successfully.</p>
+            
+            <div class="success-box">
+                <h3 style="color: #28a745; margin: 0;">Payment Details</h3>
+                <p><strong>Transaction ID:</strong> {{ transaction_id }}</p>
+                <p><strong>Amount:</strong> PKR {{ amount }}</p>
+                <p><strong>Payment Method:</strong> {{ payment_method }}</p>
+                <p><strong>Date:</strong> {{ payment_date }}</p>
+            </div>
+            
+            <p>Your subscription is now being activated. You'll receive another email shortly with your welcome information and access details.</p>
+            
+            <div style="text-align: center;">
+                <a href="{{ dashboard_url }}" class="btn">Go to Dashboard</a>
+            </div>
+            
+            <p>Thank you for choosing FitnessHub!</p>
+            
+            <p>Best regards,<br>The FitnessHub Team</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 FitnessHub. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

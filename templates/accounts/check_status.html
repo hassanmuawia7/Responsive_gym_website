@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Status - FitnessHub</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+</head>
+<body>
+  <div class="form-container">
+    <h2>Check Registration Status</h2>
+    <form method="post" id="statusForm">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" class="form-control" required>
+      </div>
+      <button type="submit" class="btn-signup">Check Status</button>
+    </form>
+    <div id="result" class="mt-3"></div>
+    <p class="mt-3 text-center"><a href="{% url 'login' %}">Back to Login</a></p>
+  </div>
+  <script>
+    document.getElementById('statusForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const response = await fetch('', { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' }});
+      const data = await response.json();
+      document.getElementById('result').innerHTML = '<div class="alert alert-info">' + data.message + '</div>';
+    });
+  </script>
+</body>
+</html>

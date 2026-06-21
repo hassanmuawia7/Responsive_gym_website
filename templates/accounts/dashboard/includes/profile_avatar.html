@@ -1,0 +1,26 @@
+{% comment %}
+Reusable profile avatar with consistent fallback.
+Usage: {% include "accounts/dashboard/includes/profile_avatar.html" with profile=user.profile size=80 css_class="rounded-circle mb-2" %}
+{% endcomment %}
+{% with avatar_size=size|default:80 %}
+{% if profile and profile.profile_picture %}
+<img
+  src="{{ profile.profile_picture.url }}"
+  class="{{ css_class|default:'rounded-circle' }}"
+  alt="{{ alt|default:'Profile' }}"
+  style="width: {{ avatar_size }}px; height: {{ avatar_size }}px; object-fit: cover"
+/>
+{% else %}
+<div
+  class="{{ css_class|default:'rounded-circle' }} d-inline-flex align-items-center justify-content-center bg-secondary text-white fw-bold"
+  style="width: {{ avatar_size }}px; height: {{ avatar_size }}px; font-size: {{ avatar_size|add:'-50' }}px"
+  aria-label="{{ alt|default:'Profile' }}"
+>
+  {% if profile and profile.user %}
+    {{ profile.user.get_full_name|default:profile.user.username|slice:":1"|upper }}
+  {% else %}
+    <i class="fas fa-user"></i>
+  {% endif %}
+</div>
+{% endif %}
+{% endwith %}

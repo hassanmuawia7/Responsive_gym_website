@@ -1,0 +1,353 @@
+<!-- templates/accounts/dashboard/payment_success.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful - FitnessHub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .success-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .success-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 600px;
+            width: 100%;
+            animation: slideUp 0.6s ease-out;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .success-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255,255,255,0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(255,255,255,0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255,255,255,0);
+            }
+        }
+        .success-body {
+            padding: 40px 30px;
+        }
+        .detail-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .subscription-features {
+            background: #e8f5e8;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+        .feature-list li i {
+            color: #28a745;
+            margin-right: 10px;
+            width: 20px;
+        }
+        .celebration-confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            animation: confetti-fall 3s linear infinite;
+        }
+        .confetti:nth-child(odd) {
+            background: #ff6b6b;
+            animation-delay: -0.5s;
+        }
+        .confetti:nth-child(even) {
+            background: #4ecdc4;
+            animation-delay: -1s;
+        }
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .next-steps {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .next-steps h5 {
+            margin-bottom: 15px;
+        }
+        .next-steps ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .next-steps li {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+        }
+        .next-steps li i {
+            margin-right: 10px;
+            width: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-card">
+            <!-- Celebration Animation -->
+            <div class="celebration-confetti" id="confetti-container"></div>
+            
+            <div class="success-header">
+                <div class="success-icon">
+                    <i class="fas fa-check" style="font-size: 2.5rem;"></i>
+                </div>
+                <h1 class="mb-2">Payment Successful!</h1>
+                <p class="mb-0 lead">Welcome to {{ plan.name }}! 🎉</p>
+            </div>
+            
+            <div class="success-body">
+                <!-- Transaction Details -->
+                <div class="detail-card">
+                    <h5 class="text-success mb-3">
+                        <i class="fas fa-receipt me-2"></i>Transaction Details
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Transaction ID</small>
+                            <strong>{{ payment.transaction_id }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Amount Paid</small>
+                            <strong>PKR {{ payment.amount }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Payment Method</small>
+                            <strong>{{ payment.get_payment_method_display }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Date & Time</small>
+                            <strong>{{ payment.payment_date|date:"M j, Y g:i A" }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Details -->
+                <div class="detail-card">
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-crown me-2"></i>Your Subscription
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Plan</small>
+                            <strong>{{ plan.name }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Status</small>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Start Date</small>
+                            <strong>{{ subscription.start_date|date:"M j, Y" }}</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block">Valid Until</small>
+                            <strong>{{ subscription.end_date|date:"M j, Y" }}</strong>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted d-block">Days Remaining</small>
+                            <strong class="text-success">{{ subscription.days_remaining }} days</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plan Features -->
+                <div class="subscription-features">
+                    <h5 class="text-success mb-3">
+                        <i class="fas fa-star me-2"></i>Your Plan Includes
+                    </h5>
+                    <ul class="feature-list">
+                        {% if plan.workout_videos %}
+                            <li><i class="fas fa-check-circle"></i> Access to Workout Videos</li>
+                        {% endif %}
+                        {% if plan.meal_plans %}
+                            <li><i class="fas fa-check-circle"></i> Personalized Meal Plans</li>
+                        {% endif %}
+                        {% if plan.trainer_support %}
+                            <li><i class="fas fa-check-circle"></i> Personal Trainer Support</li>
+                        {% endif %}
+                        {% if plan.progress_tracking %}
+                            <li><i class="fas fa-check-circle"></i> Progress Tracking Tools</li>
+                        {% endif %}
+                        {% if plan.live_sessions %}
+                            <li><i class="fas fa-check-circle"></i> Live Group Sessions</li>
+                        {% endif %}
+                        {% if plan.personal_sessions %}
+                            <li><i class="fas fa-check-circle"></i> 1-on-1 Personal Sessions</li>
+                        {% endif %}
+                        {% if plan.nutrition_guidance %}
+                            <li><i class="fas fa-check-circle"></i> Nutrition Guidance</li>
+                        {% endif %}
+                        {% if plan.premium_content %}
+                            <li><i class="fas fa-check-circle"></i> Premium Content Access</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="next-steps">
+                    <h5><i class="fas fa-rocket me-2"></i>What's Next?</h5>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> Check your email for confirmation and welcome details</li>
+                        <li><i class="fas fa-tachometer-alt"></i> Explore your new dashboard and features</li>
+                        <li><i class="fas fa-bullseye"></i> Set up your fitness goals and start tracking progress</li>
+                        {% if plan.trainer_support %}
+                            <li><i class="fas fa-user-tie"></i> Your assigned trainer will contact you soon</li>
+                        {% endif %}
+                        <li><i class="fas fa-download"></i> Access exclusive resources and workout plans</li>
+                    </ul>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                    <a href="{% url 'subscription_details' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-crown me-2"></i>View Subscription
+                    </a>
+                </div>
+
+                <!-- Support Info -->
+                <div class="text-center mt-4 pt-4 border-top">
+                    <small class="text-muted">
+                        <i class="fas fa-headset me-1"></i>
+                        Need help? Contact our support team at 
+                        <a href="mailto:support@fitnesshub.com">support@fitnesshub.com</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Create confetti animation
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+            
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                container.appendChild(confetti);
+            }
+        }
+
+        // Start confetti animation when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createConfetti();
+            
+            // Remove confetti after 5 seconds
+            setTimeout(() => {
+                const container = document.getElementById('confetti-container');
+                container.style.opacity = '0';
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 1000);
+            }, 5000);
+        });
+
+        // Auto-redirect to dashboard after 30 seconds
+        let redirectTimer = 30;
+        const updateTimer = () => {
+            redirectTimer--;
+            if (redirectTimer <= 0) {
+                window.location.href = "{% url 'customer_dashboard' %}";
+            }
+        };
+        
+        // Update timer every second (optional - can be removed)
+        // setInterval(updateTimer, 1000);
+
+        // Celebrate with some sounds (if audio is available)
+        try {
+            // You can add sound effects here if needed
+            // const audio = new Audio('/static/sounds/success.mp3');
+            // audio.play().catch(() => {}); // Ignore if audio fails
+        } catch (e) {
+            // Ignore audio errors
+        }
+    </script>
+</body>
+</html>
