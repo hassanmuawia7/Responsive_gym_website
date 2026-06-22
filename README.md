@@ -261,9 +261,7 @@ Unsafe `Resource.objects.filter(is_public=True)` without trainer scoping was rem
 - Automated test suite with pytest-django
 - Production deployment guide (Gunicorn, Nginx, PostgreSQL)
 
-## Screenshots
-
-Capture the following screenshots and save them to the `screenshots/` folder.
+# Screenshots
 
 ### Landing Page
 
@@ -317,4 +315,4 @@ Capture the following screenshots and save them to the `screenshots/` folder.
 
 ## License
 
-Academic / project use. Update as needed for your institution or deployment.
+Only use for Academic / project use.
